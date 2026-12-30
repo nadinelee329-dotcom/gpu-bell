@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>GPU Bell</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#182623;background:#f5f6f2;--quiet:#66736e;--line:#dfe5de;--accent:#c8ef81;--green:#13382e}
+body{margin:0}main{max-width:845px;margin:0 auto;padding:34px 24px 30px}header,.line,footer,.controls,.badge,.brand,.btns{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:28px}.brand{font-size:17px;letter-spacing:-.45px;font-weight:640;gap:9px}.brand svg{background:var(--green);border-radius:9px;padding:6px;width:34px;height:34px}
+.badge{font-size:12px;font-weight:500;color:#315546;gap:6px}.badge svg{width:16px;stroke:currentColor;fill:none;stroke-width:1.65}
+.hero{background:var(--green);color:white;padding:31px 34px;border-radius:20px;position:relative;overflow:hidden;isolation:isolate}
+.chip{position:absolute;right:7%;top:8%;height:84%;width:29%;z-index:-1;opacity:.55}
+.eyebrow{color:#bcd1c6;letter-spacing:.14em;font-size:11px;font-weight:550}
+h1{font-weight:570;font-size:clamp(29px,4.2vw,40px);letter-spacing:-1px;margin:16px 0 8px}
+h1 span{color:var(--accent)}p{margin:0;line-height:1.75;font-size:14px}
+#detail{max-width:66%;color:#e0ede5;min-height:48px}.phase{margin-top:27px;display:flex;gap:9px;align-items:center;font-size:13px;color:var(--accent)}.phase i{background:currentColor;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #ffffff10}
+body[data-phase="paused"] .phase{color:#ffd196}body[data-phase="found"] .hero{background:#12543f}
+.card{margin-top:16px;border:1px solid var(--line);border-radius:17px;background:white;padding:23px 30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}.metric{padding-left:26px;border-left:1px solid var(--line)}.metric:first-child{padding:0;border:none}
+small,.meta{color:var(--quiet);display:block;font-size:12px;line-height:1.6}
+strong{display:block;margin-top:5px;font-size:26px;font-weight:520;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.info{margin-top:20px;padding-top:19px;border-top:1px solid var(--line);align-items:flex-start}
+.info>div{min-width:0;overflow-wrap:anywhere}.info>div:last-child{text-align:right}.val{font-size:15px;line-height:1.5;margin-top:5px;font-weight:520}
+.controls{padding:20px 2px;flex-wrap:wrap}button{padding:10px 15px;background:white;color:#243f36;font:inherit;font-size:13px;cursor:pointer;border:1px solid #d4dcd5;border-radius:9px;font-weight:530}
+button:hover{border-color:#497863}button:active{transform:translateY(1px)}
+#login,#retry{background:var(--green);border-color:var(--green);color:white}#login:hover,#retry:hover{background:#235745}#stop{color:#863e34;background:none}.btns{flex-wrap:wrap;gap:8px}
+#confirm{background:var(--accent);color:var(--green);border-color:#abd462;font-weight:600}#confirm:hover{background:#b8e46e}
+#picker{padding:22px 26px}#picker h2{font-size:17px;margin:0;font-weight:600}
+.options{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.option{font-size:14px;display:inline-flex;gap:8px;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:500}
+.option:has(:checked){border-color:#6c9760;background:#f1f9e6}.option input{margin:0;width:15px;height:15px;accent-color:var(--green)}
+#custom{width:100%;border-radius:9px;border:1px solid #cfd8d2;margin:7px 0;padding:11px;font:inherit;font-size:14px;color:inherit}
+#inputError{color:#98322c}#detail,#selection,#available{overflow-wrap:anywhere}#selection{max-width:73%;line-height:1.7;letter-spacing:.06em}
+#available{color:#1d5837;font-size:14px;line-height:1.7;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-top:15px;color:var(--quiet);font-size:12px;line-height:1.7;align-items:flex-start}
+footer span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:610px){main{padding:22px 14px}.hero,.card{padding:22px}.chip{opacity:.18}#detail{max-width:100%}.metric{padding-left:12px}strong{font-size:19px}.info,.controls,footer{flex-wrap:wrap}.info>div:last-child{text-align:left}.btns{gap:6px}button{padding:10px}.brand{font-size:15px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-phase="login">
+<main>
+<header><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#c8ef81" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 3 1 5 2 6v1H4v-1c1-1 2-3 2-6ZM10 20a2.5 2.5 0 0 0 4 0M12 4V2M2 9a10 10 0 0 1 2-5m16 0a10 10 0 0 1 2 5"/></g></svg>GPU Bell</div>
+<div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8 11l3 3 6-6"/></svg>只读监控</div></header>
+<section class="hero" aria-live="polite">
+<svg class="chip" viewBox="0 0 220 220" aria-hidden="true">
+<defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#8ec3a1"/></pattern>
+<g id="pins" stroke="#b6da9a" stroke-width="2"><path d="M61 23v17m14-17v17m14-17v17m14-17v17m14-17v17m14-17v17m14-17v17m14-17v17"/></g></defs>
+<rect width="220" height="220" fill="url(#dots)" opacity=".4"/><use href="#pins"/><use href="#pins" transform="rotate(90 110 110)"/><use href="#pins" transform="rotate(180 110 110)"/><use href="#pins" transform="rotate(270 110 110)"/>
+<g fill="#123a2f" stroke="#a8ce95"><rect x="40" y="40" width="140" height="140" rx="10"/><rect x="52" y="52" width="116" height="116" rx="6" opacity=".5"/><rect x="69" y="69" width="82" height="82" rx="4" fill="url(#dots)"/></g>
+<g fill="#c8ef81"><rect x="75" y="75" height="70" width="70" rx="3"/><circle cx="60" cy="60" r="3"/></g>
+<text x="110" y="116" fill="#0e3627" text-anchor="middle" font-size="18" font-family="monospace" font-weight="bold">GPU</text></svg>
+<div class="eyebrow" id="selection">AutoDL 算力市场　/　单卡按量</div>
+<h1 id="title">核对当前账号</h1><p id="detail">正在读取所选市场页的登录状态。</p>
+<div class="phase"><i></i><span id="phase">尚未查询库存</span></div>
+</section>
+<section class="card" id="picker" hidden aria-labelledby="pickerTitle">
+<div class="line"><h2 id="pickerTitle">选择 GPU 型号</h2><small>可多选 · 任一型号有卡就提醒</small></div>
+<div class="options" id="options">
+<label class="option"><input type="checkbox" value="A800-80GB" checked>A800-80GB</label>
+<label class="option"><input type="checkbox" value="RTX 4090">RTX 4090</label>
+<label class="option"><input type="checkbox" value="RTX 5090">RTX 5090</label>
+<label class="option"><input type="checkbox" value="RTX 3090">RTX 3090</label>
+</div>
+<label class="meta" for="custom">其他型号（选填）</label>
+<input type="text" id="custom" autocomplete="off" spellcheck="false" placeholder="填写市场上的完整型号，多个用逗号分隔" aria-describedby="modelNote inputError">
+<small id="modelNote">常用选项和市场页识别出的型号会显示在上方。实际可用型号以官网为准。</small>
+<small id="inputError" role="alert"></small>
+</section>
+<section class="card" hidden id="stats">
+<div id="available" hidden></div>
+<div class="grid">
+<div class="metric"><small>可用主机</small><strong id="hosts">—</strong></div>
+<div class="metric"><small>最近检查</small><strong id="seen">—</strong></div>
+<div class="metric"><small>下次检查</small><strong id="due">—</strong></div>
+</div>
+<div class="line info"><div><small>首台匹配主机</small><div class="val" id="machine">等待检查</div><span class="meta" id="cpu"></span></div>
+<div><small>单卡折前报价</small><div class="val" id="price">有卡时查询</div></div></div>
+</section>
+<p hidden id="audioNote" class="meta" style="margin-top:15px" role="status">正在开启响铃…</p>
+<div class="controls"><div class="btns">
+<button hidden id="confirm">确认并开始监控</button><button id="login">查看市场</button>
+<button hidden id="retry">继续监控</button><button hidden id="edit">修改型号</button><button hidden id="sound">启用响铃</button></div><button id="stop">取消</button></div>
+<footer><span id="footerNote">只使用选中的市场页。关闭本页后，下次使用需重新确认。</span><span hidden id="rounds">已检查 0 次</span></footer>
+</main>
+<script src="panel.js"></script><script src="request.js"></script><script src="inventory.js"></script><script src="connect.js"></script>
+</body></html>
